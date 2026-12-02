@@ -12,7 +12,7 @@ function buildShop(gid, uid) {
   const wallet = eco.getWallet(gid, uid);
   const embed = new EmbedBuilder()
     .setColor(colorFor(wallet))
-    .setTitle('🛒 GZW Coin Shop')
+    .setTitle('🛒 Cửa hàng tiền ảo')
     .setDescription(`Số dư của bạn: **${coin(wallet.balance)}**\nChỉ bán vật phẩm **trang trí**. Thành tích và quyền hạn không có trong shop.`);
 
   for (const type of Object.keys(TYPE_LABEL)) {
@@ -30,8 +30,8 @@ function buildShop(gid, uid) {
     components.push(new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId('shop_select')
-        .setPlaceholder('Chọn vật phẩm muốn mua')
-        .addOptions(buyable.map((i) => ({ label: `${i.name} — ${i.price} coin`, value: i.id, emoji: i.emoji, description: i.desc })))
+        .setPlaceholder('Chọn vật phẩm muốn mua bằng tiền ảo')
+        .addOptions(buyable.map((i) => ({ label: `${i.name} — ${i.price} tiền ảo`, value: i.id, emoji: i.emoji, description: i.desc })))
     ));
   } else {
     embed.setFooter({ text: 'Bạn đã sở hữu toàn bộ vật phẩm hiện có 🎉' });
@@ -84,7 +84,7 @@ module.exports = {
         const view = buildShop(gid, uid);
         const note = res.ok
           ? `✅ Đã mua **${item.name}**. Dùng \`/inventory\` để trang bị.`
-          : res.reason === 'funds' ? `❌ Không đủ coin (cần ${coin(item.price)}, bạn có ${coin(res.balance)}).`
+          : res.reason === 'funds' ? `❌ Không đủ tiền ảo (cần ${coin(item.price)}, bạn có ${coin(res.balance)}).`
           : res.reason === 'owned' ? '❌ Bạn đã sở hữu vật phẩm này.'
           : '❌ Không mua được vật phẩm này.';
         return i.update({ content: note, ...view });

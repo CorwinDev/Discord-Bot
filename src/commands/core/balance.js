@@ -8,7 +8,7 @@ module.exports = {
   cooldown: 3,
   data: new SlashCommandBuilder()
     .setName('balance')
-    .setDescription('Xem số dư GZW Coin')
+    .setDescription('Xem số dư tiền ảo')
     .addUserOption((o) => o.setName('user').setDescription('Thành viên muốn xem')),
 
   async execute(interaction) {
@@ -18,7 +18,7 @@ module.exports = {
       .setColor(colorFor(w))
       .setAuthor({ name: target.username, iconURL: target.displayAvatarURL() })
       .setTitle(`${gzw.currency.emoji} Số dư: ${coin(w.balance)}`)
-      .setFooter({ text: 'Dùng /daily, /quests, /hunt để kiếm thêm coin' });
+      .setFooter({ text: 'Dùng /daily, /quests, /hunt để kiếm thêm tiền ảo' });
     await interaction.reply({ embeds: [embed] });
   }
 };

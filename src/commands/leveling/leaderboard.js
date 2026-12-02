@@ -14,7 +14,7 @@ module.exports = {
     .addStringOption((o) => o.setName('loai').setDescription('Loại bảng xếp hạng (mặc định: level)')
       .addChoices(
         { name: 'Level', value: 'level' },
-        { name: 'Coin', value: 'coin' },
+        { name: 'Tiền ảo', value: 'coin' },
         { name: 'Chat', value: 'chat' },
         { name: 'Voice', value: 'voice' }
       ))
@@ -34,7 +34,7 @@ module.exports = {
 
     if (type === 'coin') {
       const rows = eco.topBalances(interaction.guild.id, 10);
-      if (rows.length === 0) return interaction.reply('📉 Chưa có ai có coin trong server này.');
+      if (rows.length === 0) return interaction.reply('📉 Chưa có ai có tiền ảo trong server này.');
       lines = rows.map((r, i) => `${medals[i] || `**${i + 1}.**`} <@${r.userId}> — ${r.balance.toLocaleString('vi-VN')} ${gzw.currency.emoji}`);
     } else if (type === 'chat') {
       const rows = period === 'all'
@@ -63,7 +63,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(type === 'coin' ? gzw.brandColor : config.colors.primary)
-      .setTitle(`🏆 ${({ coin: 'Coin', chat: `Chat · ${periodLabel}`, voice: `Voice · ${periodLabel}`, level: 'Level' })[type]} — ${interaction.guild.name}`)
+      .setTitle(`🏆 ${({ coin: 'Tiền ảo', chat: `Chat · ${periodLabel}`, voice: `Voice · ${periodLabel}`, level: 'Level' })[type]} — ${interaction.guild.name}`)
       .setDescription(lines.join('\n'));
     await interaction.reply({ embeds: [embed], allowedMentions: { parse: [] } });
   }

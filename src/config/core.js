@@ -5,7 +5,7 @@
  */
 module.exports = {
   brandColor: 0x8b5cf6, // tím GZW
-  currency: { name: 'GZW Coin', emoji: '🪙' },
+  currency: { name: 'Tiền ảo', emoji: '🪙' },
 
 
   /**

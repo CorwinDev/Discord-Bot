@@ -44,7 +44,12 @@ Khi phát triển, dùng `npm run dev` để chạy chế độ theo dõi file. 
 - **Thống kê chat/voice:** lưu số lượng tin nhắn và thời lượng tham gia voice theo tổng/ngày/tuần; thêm lựa chọn Chat và Voice cho `/leaderboard`. Không lưu nội dung tin nhắn.
 - **Ma Sói:** thêm lobby 5–16 người, chia vai trò qua DM, hành động ban đêm và bỏ phiếu ban ngày.
 - **Giám sát và tự khôi phục:** thêm dashboard trạng thái, báo lỗi qua webhook, backup SQLite và supervisor tự khởi động lại khi tiến trình gặp sự cố.
-- **Bỏ thanh toán cũ:** loại bỏ luồng donate/SePay; vẫn giữ ví GZW Coin và sổ cái giao dịch.
+- **Kế hoạch và check-in:** `/plan add` thêm công việc theo khung giờ, `/plan list` xem ngày và `/plan done` xác nhận hoàn thành; bot DM nhắc và check-in buổi tối.
+- **Pet:** `/pet adopt`, `/pet status`, `/pet feed` và `/pet play` giúp nuôi pet, tăng cấp và kinh nghiệm.
+- **Role shop và gacha:** `/market roles`, `/market buy`, `/market gacha`; quản trị dùng `/market role-add|role-remove` để quản lý role bán.
+- **Arcade:** `/arcade bau-cua`, `/arcade mine`, `/arcade tower`, `/arcade horse`, `/arcade boss` với thưởng tiền ảo miễn cược.
+- **AFK:** `/afk set|status|clear` và bot tự thông báo thành viên quay lại khi gửi tin nhắn đầu tiên.
+- **Bỏ thanh toán cũ:** loại bỏ luồng donate/SePay; vẫn giữ ví tiền ảo và sổ cái giao dịch.
 - **Các file chính:** `src/commands/community/social.js`, `src/commands/community/setup.js`, `src/database/activity.js`, `src/events/voiceStateUpdate.js`, `src/events/werewolfInteractions.js`, `src/services/werewolf.js`, `src/monitor/`, `src/supervisor.js`.
 
 ## Cấu hình bằng biến môi trường (không cần file `.env`)

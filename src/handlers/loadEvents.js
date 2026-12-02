@@ -11,7 +11,13 @@ function loadEvents(client) {
   for (const file of files) {
     const filePath = path.join(eventsPath, file);
     delete require.cache[require.resolve(filePath)];
-    const event = require(filePath);
+    let event;
+    try {
+      event = require(filePath);
+    } catch (error) {
+      console.error(`⚠️ Không nạp được event ${file}: ${error.message}`);
+      continue;
+    }
 
     if (!event?.name || !event?.execute) {
       console.log(`⚠️  Bỏ qua event ${file}: thiếu "name" hoặc "execute"`);

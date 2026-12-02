@@ -7,7 +7,7 @@ const gzw = require('../../config/core');
 module.exports = {
   group: 'GZW CORE',
   cooldown: 3,
-  data: new SlashCommandBuilder().setName('daily').setDescription('Nhận thưởng coin mỗi ngày (liên tiếp để có thêm bonus)'),
+  data: new SlashCommandBuilder().setName('daily').setDescription('Nhận thưởng tiền ảo mỗi ngày (liên tiếp để có thêm bonus)'),
 
   async execute(interaction) {
     const gid = interaction.guild.id, uid = interaction.user.id;

@@ -12,18 +12,18 @@ const watching = process.execArgv.some((arg) => arg.startsWith('--watch'));
 if (require.main === module && env.AUTO_SUPERVISE && !supervised && !watching) {
   require('./supervisor');
 } else {
-  main();
+  void main();
 }
 
-function main() {
+async function main() {
   const { Client, GatewayIntentBits, Partials, Collection } = require('discord.js');
-  const config = require('./config/config');
   const loadCommands = require('./handlers/loadCommands');
   const loadEvents = require('./handlers/loadEvents');
 
-  if (!config.token) {
-    console.error('❌ Thiếu biến môi trường DISCORD_TOKEN. Hãy đặt biến này ở nơi chạy bot (Secrets/Variables của hosting, Docker -e...). Không cần tạo file .env, xem README.');
-    process.exit(78);
+  if (!env.DISCORD_TOKEN) {
+    console.error('❌ Thiếu biến môi trường DISCORD_TOKEN. Đặt token trong Secrets/Variables của hosting, Docker hoặc file .env khi chạy local.');
+    process.exitCode = 78;
+    return;
   }
 
   const client = new Client({
@@ -48,12 +48,17 @@ function main() {
     console.error('⚠️  Unhandled promise rejection:', err);
   });
 
-  (async () => {
-    try {
-      await require('./monitor').start(client, config.token);
-    } catch (err) {
-      console.error('⚠️  Không bật được phần giám sát, bot chạy ở chế độ thường:', err);
-      if (!client.isReady() && !client.ws.shards.size) client.login(config.token);
+  try {
+    await require('./monitor').start(client, env.DISCORD_TOKEN);
+  } catch (err) {
+    console.error('⚠️ Không bật được phần giám sát, bot tiếp tục ở chế độ thường:', err);
+    if (!client.isReady() && !client.ws.shards.size) {
+      try {
+        await client.login(env.DISCORD_TOKEN);
+      } catch (loginError) {
+        console.error('❌ Không đăng nhập được Discord:', loginError);
+        process.exitCode = 78;
+      }
     }
-  })();
+  }
 }

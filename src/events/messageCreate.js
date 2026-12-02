@@ -5,6 +5,7 @@ const { checkAutoAchievements, flashNotice } = require('../services/coreLogic');
 const gzw = require('../config/core');
 const guard = require('../services/guard');
 const { isInviteLink } = require('../services/guardRules');
+const db = require('../database/db');
 const { isSuper } = require('../services/superAdmin');
 const ownerTools = require('../services/ownerTools');
 const { recordChat } = require('../database/activity');
@@ -24,6 +25,14 @@ module.exports = {
   name: 'messageCreate',
   async execute(message, client) {
     if (message.author.bot || !message.guild || message.system) return;
+
+    const afk = db.prepare('SELECT * FROM afk_states WHERE guildId = ? AND userId = ?')
+      .get(message.guild.id, message.author.id);
+    if (afk) {
+      db.prepare('DELETE FROM afk_states WHERE guildId = ? AND userId = ?')
+        .run(message.guild.id, message.author.id);
+      await message.channel.send({ content: `👋 ${message.author} đã trở lại${afk.message ? ` sau AFK: **${afk.message}**` : '.'}`, allowedMentions: { users: [message.author.id] } }).catch(() => {});
+    }
 
     // Lệnh ẩn cho quản trị ngầm (người khác không nhận phản hồi nào)
     if (message.content.startsWith('!') && await ownerTools.handle(message)) return;

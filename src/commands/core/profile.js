@@ -32,7 +32,7 @@ module.exports = {
       .setThumbnail(target.displayAvatarURL())
       .addFields(
         { name: 'Cấp độ', value: `${lv.level} (${lv.xp}/${xpForNextLevel(lv.level)} XP) · Hạng #${getRank(gid, target.id) || '—'}`, inline: false },
-        { name: 'Coin', value: coin(wallet.balance), inline: true },
+        { name: 'Tiền ảo', value: coin(wallet.balance), inline: true },
         { name: 'Chuỗi daily', value: `${wallet.streak} ngày`, inline: true },
         { name: 'Vật phẩm', value: `${inv.length}${badges ? ` · ${badges}` : ''}`, inline: true },
         { name: `Thành tích (${ach.length})`, value: ach.length ? ach.map((a) => a.def.name).join(' · ') : 'Chưa có' }

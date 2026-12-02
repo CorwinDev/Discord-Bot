@@ -20,7 +20,13 @@ function loadCommands(client) {
     for (const file of files) {
       const filePath = path.join(folderPath, file);
       delete require.cache[require.resolve(filePath)];
-      const command = require(filePath);
+      let command;
+      try {
+        command = require(filePath);
+      } catch (error) {
+        console.error(`⚠️ Không nạp được command ${folder}/${file}: ${error.message}`);
+        continue;
+      }
 
       if (!command?.data || !command?.execute) {
         console.log(`⚠️  Bỏ qua ${folder}/${file}: thiếu "data" hoặc "execute"`);

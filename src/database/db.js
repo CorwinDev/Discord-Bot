@@ -167,6 +167,63 @@ db.exec(`
     PRIMARY KEY (guildId, userId, itemId)
   );
 
+  CREATE TABLE IF NOT EXISTS daily_plans (
+    guildId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    dayKey INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    timeSlot TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'missed')),
+    remindedAt INTEGER,
+    completedAt INTEGER,
+    createdAt INTEGER NOT NULL,
+    PRIMARY KEY (guildId, userId, dayKey, title)
+  );
+  CREATE INDEX IF NOT EXISTS idx_daily_plan_reminder ON daily_plans (status, dayKey, timeSlot);
+
+  CREATE TABLE IF NOT EXISTS pets (
+    guildId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    species TEXT NOT NULL,
+    name TEXT NOT NULL,
+    level INTEGER NOT NULL DEFAULT 1,
+    xp INTEGER NOT NULL DEFAULT 0,
+    hunger INTEGER NOT NULL DEFAULT 100,
+    happiness INTEGER NOT NULL DEFAULT 100,
+    lastTickAt INTEGER NOT NULL,
+    createdAt INTEGER NOT NULL,
+    PRIMARY KEY (guildId, userId)
+  );
+
+  CREATE TABLE IF NOT EXISTS gacha_pulls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guildId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    bannerId TEXT NOT NULL,
+    rewardType TEXT NOT NULL,
+    rewardId TEXT,
+    rarity TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS afk_states (
+    guildId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    message TEXT,
+    startedAt INTEGER NOT NULL,
+    PRIMARY KEY (guildId, userId)
+  );
+
+  CREATE TABLE IF NOT EXISTS role_shop_items (
+    guildId TEXT NOT NULL,
+    roleId TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    createdBy TEXT NOT NULL,
+    createdAt INTEGER NOT NULL,
+    PRIMARY KEY (guildId, roleId)
+  );
+
   CREATE TABLE IF NOT EXISTS quest_progress (
     guildId TEXT NOT NULL,
     userId TEXT NOT NULL,

@@ -6,6 +6,12 @@ const gw = require('../services/giveaways');
 module.exports = {
   name: 'interactionCreate',
   async execute(interaction, client) {
+    if (interaction.isModalSubmit() && interaction.customId.startsWith('confession:')) {
+      return require('../commands/community/social').handleModalSubmit(interaction);
+    }
+    if (interaction.isButton() && interaction.customId.startsWith('confession:report:')) {
+      return require('../commands/community/social').handleReport(interaction);
+    }
     if (!interaction.isButton() || !interaction.guild) return;
     const id = interaction.customId;
 

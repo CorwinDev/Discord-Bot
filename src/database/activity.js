@@ -1,5 +1,6 @@
 const db = require('./db');
 const core = require('../config/core');
+const { EmbedBuilder } = require('discord.js');
 
 const LOCAL_OFFSET_MS = core.utcOffsetHours * 3600000;
 
@@ -71,13 +72,90 @@ function finishVoice(guildId, userId, endedAt = Date.now()) {
   return elapsed;
 }
 
-function onVoiceStateUpdate(oldState, newState) {
+const voiceNotificationDedup = new Map();
+
+function shouldNotifyVoiceAction(guildId, userId, action, channelId) {
+  const key = `${guildId}:${userId}:${action}:${channelId}`;
+  const now = Date.now();
+  const last = voiceNotificationDedup.get(key) || 0;
+  if (now - last < 30000) return false;
+  voiceNotificationDedup.set(key, now);
+  if (voiceNotificationDedup.size > 500) {
+    for (const [dedupKey, timestamp] of voiceNotificationDedup) {
+      if (now - timestamp > 5 * 60000) voiceNotificationDedup.delete(dedupKey);
+    }
+  }
+  return true;
+}
+
+async function sendVoiceNotification(oldState, newState, action, channelId) {
+  const guild = newState.guild || oldState.guild;
   const user = newState.member?.user || oldState.member?.user;
-  if (!user || user.bot || oldState.channelId === newState.channelId) return;
+  if (!guild || !user || user.bot) return;
+  if (!shouldNotifyVoiceAction(guild.id, user.id, action, channelId)) return;
+
+  const settings = db.prepare('SELECT * FROM voice_notify_settings WHERE guildId = ?').get(guild.id);
+  if (!settings?.channelId) {
+    if (action === 'join' || action === 'switch') await sendWatchNotifications(guild, user, channelId);
+    return;
+  }
+  const enabled = action === 'join' ? settings.notifyJoin
+    : action === 'leave' ? settings.notifyLeave
+      : action === 'switch' ? settings.notifySwitch
+        : action === 'video' ? settings.notifyVideo
+          : settings.notifyStream;
+  if (enabled) {
+    const channel = guild.channels.cache.get(settings.channelId) || await guild.channels.fetch(settings.channelId).catch(() => null);
+    const voiceChannel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+    if (channel?.isTextBased()) {
+      const labels = { join: '🟢 Vào voice', leave: '🔴 Rời voice', switch: '🔄 Chuyển phòng', video: '📹 Bật camera', stream: '🔴 Bắt đầu livestream' };
+      const embed = new EmbedBuilder().setColor(action === 'leave' ? 0xef4444 : 0x22c55e)
+        .setTitle(labels[action])
+        .setDescription(`${user} ${action === 'join' ? 'đã vào' : action === 'leave' ? 'đã rời' : action === 'switch' ? 'đã chuyển sang' : action === 'video' ? 'đã bật camera trong' : 'đã bắt đầu livestream trong'} ${voiceChannel || `phòng <#${channelId}>`}`)
+        .setThumbnail(user.displayAvatarURL({ size: 128 })).setTimestamp();
+      await channel.send({ embeds: [embed], allowedMentions: { parse: [] } }).catch(() => {});
+    }
+  }
+  if (action === 'join' || action === 'switch') await sendWatchNotifications(guild, user, channelId);
+}
+
+async function sendWatchNotifications(guild, user, channelId) {
+  const watchers = db.prepare('SELECT userId FROM voice_channel_watches WHERE guildId = ? AND channelId = ?')
+    .all(guild.id, channelId);
+  for (const watcher of watchers) {
+    if (watcher.userId === user.id) continue;
+    const recipient = await guild.client.users.fetch(watcher.userId).catch(() => null);
+    await recipient?.send(`🔔 **${user.username}** vừa tham gia <#${channelId}> trong **${guild.name}**.`).catch(() => {});
+  }
+}
+
+async function onVoiceStateUpdate(oldState, newState) {
+  const user = newState.member?.user || oldState.member?.user;
+  if (!user || user.bot) return;
   const guildId = newState.guild.id;
   const now = Date.now();
-  if (oldState.channelId) finishVoice(guildId, user.id, now);
-  if (newState.channelId) startVoice(guildId, user.id, newState.channelId, now);
+  if (oldState.channelId === newState.channelId) {
+    if (!oldState.streaming && newState.streaming) {
+      await sendVoiceNotification(oldState, newState, 'stream', newState.channelId);
+    } else if (!oldState.selfVideo && newState.selfVideo) {
+      await sendVoiceNotification(oldState, newState, 'video', newState.channelId);
+    }
+    return;
+  }
+  if (oldState.channelId) {
+    finishVoice(guildId, user.id, now);
+    if (!newState.channelId) {
+      await sendVoiceNotification(oldState, newState, 'leave', oldState.channelId);
+    } else if (oldState.channelId !== newState.channelId) {
+      await sendVoiceNotification(oldState, newState, 'switch', newState.channelId);
+    }
+  }
+  if (newState.channelId) {
+    startVoice(guildId, user.id, newState.channelId, now);
+    if (!oldState.channelId) {
+      await sendVoiceNotification(oldState, newState, 'join', newState.channelId);
+    }
+  }
 }
 
 function recoverVoiceSessions(client) {

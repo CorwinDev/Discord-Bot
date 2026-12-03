@@ -40,7 +40,10 @@ Khi phát triển, dùng `npm run dev` để chạy chế độ theo dõi file. 
 ## Cập nhật gần đây
 
 - **Tinder và ghép đôi:** thêm hồ sơ tự nguyện 18+, khám phá hồ sơ, hàng chờ ghép ngẫu nhiên và private chat sau khi hai người được ghép. Có thể tạm ẩn hoặc xóa hồ sơ.
-- **Confession và feedback:** gửi confession ẩn danh tới kênh đã cấu hình hoặc gửi feedback cho đội ngũ server.
+- **Confession và feedback:** gửi confession bằng slash hoặc form ẩn danh, có cooldown và nút báo cáo; feedback được gửi tới đội ngũ server.
+- **Sinh nhật:** `/birthday set` lưu ngày/tháng và năm tùy chọn, `/birthday upcoming|list|show|remove` quản lý danh sách; quản trị dùng `/setup birthday`.
+- **Theo dõi voice/Zoom:** quản trị dùng `/setup voice` để chọn kênh và loại thông báo; thành viên dùng `/voice watch|unwatch|list` để nhận DM khi phòng voice được theo dõi.
+- **Tarot:** `/tarot single` rút một lá; `/tarot three` trải bài quá khứ - hiện tại - tương lai. Có lá thuận/ngược và hình ảnh Rider-Waite-Smith.
 - **Thống kê chat/voice:** lưu số lượng tin nhắn và thời lượng tham gia voice theo tổng/ngày/tuần; thêm lựa chọn Chat và Voice cho `/leaderboard`. Không lưu nội dung tin nhắn.
 - **Ma Sói:** thêm lobby 5–16 người, chia vai trò qua DM, hành động ban đêm và bỏ phiếu ban ngày.
 - **Giám sát và tự khôi phục:** thêm dashboard trạng thái, báo lỗi qua webhook, backup SQLite và supervisor tự khởi động lại khi tiến trình gặp sự cố.
@@ -116,6 +119,7 @@ File `.env` vẫn dùng được khi chạy trên máy cá nhân, nhưng biến 
 
 ### Game và hoạt động
 
+- **Tarot:** `/tarot single` rút một lá, hoặc `/tarot three` trải bài quá khứ - hiện tại - tương lai với lá thuận/ngược.
 - **Ma Sói:** quản trị viên dùng `/setup werewolf kenh:<kênh>` để đăng bảng lobby. Một ván cần 5–16 người; vai trò và hành động ban đêm được gửi qua DM.
 - **Nối Từ:** quản trị viên bật game trong kênh bằng `/noitu-add`, chọn chế độ bot hoặc PvP. Các lệnh `/noitu-new`, `/noitu-hint`, `/noitu-stats`, `/noitu-leaderboard`, `/noitu-mode` và `/noitu-remove` quản lý ván chơi.
 - **Quiz:** `/games play` chơi solo; `/games duel` thách đấu thành viên khác.

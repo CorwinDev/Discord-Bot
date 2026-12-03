@@ -57,6 +57,23 @@ db.exec(`
     periodizedAt INTEGER NOT NULL,
     PRIMARY KEY (guildId, userId)
   );
+  CREATE TABLE IF NOT EXISTS voice_notify_settings (
+    guildId TEXT PRIMARY KEY,
+    channelId TEXT,
+    notifyJoin INTEGER NOT NULL DEFAULT 1,
+    notifyLeave INTEGER NOT NULL DEFAULT 1,
+    notifySwitch INTEGER NOT NULL DEFAULT 1,
+    notifyVideo INTEGER NOT NULL DEFAULT 1,
+    notifyStream INTEGER NOT NULL DEFAULT 1,
+    updatedAt INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS voice_channel_watches (
+    guildId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    channelId TEXT NOT NULL,
+    createdAt INTEGER NOT NULL,
+    PRIMARY KEY (guildId, userId, channelId)
+  );
 
   CREATE TABLE IF NOT EXISTS werewolf_games (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -111,7 +128,8 @@ db.exec(`
     guildId TEXT PRIMARY KEY,
     logChannelId TEXT,
     welcomeChannelId TEXT,
-    autoRoleId TEXT
+    autoRoleId TEXT,
+    birthdayChannelId TEXT
   );
 
   CREATE TABLE IF NOT EXISTS noitu_channels (
@@ -256,7 +274,9 @@ if (!guildSettingsCols.includes('welcomeMessage')) {
 if (!guildSettingsCols.includes('welcomeTitle')) {
   db.exec('ALTER TABLE guild_settings ADD COLUMN welcomeTitle TEXT');
 }
-
+if (!guildSettingsCols.includes('birthdayChannelId')) {
+  db.exec('ALTER TABLE guild_settings ADD COLUMN birthdayChannelId TEXT');
+}
 db.exec(`
   CREATE TABLE IF NOT EXISTS social_settings (
     guildId TEXT PRIMARY KEY,
@@ -264,6 +284,30 @@ db.exec(`
     tinderChannelId TEXT NOT NULL,
     feedbackChannelId TEXT,
     updatedAt INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS confession_records (
+    guildId TEXT NOT NULL,
+    messageId TEXT PRIMARY KEY,
+    channelId TEXT NOT NULL,
+    authorId TEXT NOT NULL,
+    contentHash TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_confession_records_author ON confession_records (guildId, authorId, createdAt);
+  CREATE TABLE IF NOT EXISTS confession_reports (
+    guildId TEXT NOT NULL,
+    messageId TEXT NOT NULL,
+    reporterId TEXT NOT NULL,
+    reason TEXT,
+    createdAt INTEGER NOT NULL,
+    PRIMARY KEY (guildId, messageId, reporterId)
+  );
+  CREATE TABLE IF NOT EXISTS confession_cooldowns (
+    guildId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    lastSentAt INTEGER NOT NULL,
+    PRIMARY KEY (guildId, userId)
   );
 
   CREATE TABLE IF NOT EXISTS dating_profiles (
@@ -732,10 +776,16 @@ db.exec(`
     userId TEXT NOT NULL,
     day INTEGER NOT NULL,
     month INTEGER NOT NULL,
+    year INTEGER,
     lastAnnouncedYear INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (guildId, userId)
   );
 `);
+
+const birthdayCols = db.prepare('PRAGMA table_info(birthdays)').all().map((column) => column.name);
+if (!birthdayCols.includes('year')) {
+  db.exec('ALTER TABLE birthdays ADD COLUMN year INTEGER');
+}
 
 // ===== Migration: boost_events (v10) =====
 const boostCols = db.prepare('PRAGMA table_info(boost_events)').all().map((c) => c.name);

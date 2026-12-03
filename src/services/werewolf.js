@@ -83,7 +83,13 @@ function winners(players) {
 }
 
 function targetMenu(game, actor, action, players) {
-  const candidates = players.filter((player) => player.alive && (action === 'protect' || player.userId !== actor.userId));
+  const candidates = players.filter((player) => {
+    if (!player.alive) return false;
+    if (action === 'kill' && (player.role === 'wolf' || player.userId === actor.userId)) return false;
+    if (action === 'protect') return true;
+    if (action === 'inspect') return player.userId !== actor.userId;
+    return action === 'vote';
+  });
   const options = candidates.slice(0, 25).map((player) => ({
     label: `${player.displayName || player.username || player.userId.slice(-6)}`.slice(0, 100),
     description: 'Người chơi còn sống',
@@ -193,7 +199,12 @@ async function publishResolution(client, result) {
 }
 
 function nightMenu(game, actor, action, players) {
-  const targets = players.filter((player) => player.alive && (action === 'protect' || player.userId !== actor.userId));
+  const targets = players.filter((player) => {
+    if (!player.alive) return false;
+    if (action === 'kill') return player.role !== 'wolf' && player.userId !== actor.userId;
+    if (action === 'protect') return true;
+    return player.userId !== actor.userId;
+  });
   const options = targets.map((player) => ({ label: player.userId.slice(-6), description: 'Người chơi còn sống', value: player.userId }));
   return new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
     .setCustomId(`werewolf:action:${game.id}:${game.round}:night:${action}`)
@@ -343,6 +354,9 @@ async function handleAction(interaction, client, parts) {
   const target = db.prepare('SELECT * FROM werewolf_players WHERE gameId = ? AND userId = ? AND alive = 1').get(gameId, targetId);
   if (!target || (targetId === interaction.user.id && action !== 'protect')) {
     return interaction.reply({ content: 'Mục tiêu không hợp lệ.', ephemeral: Boolean(interaction.guild) });
+  }
+  if (action === 'kill' && target.role === 'wolf') {
+    return interaction.reply({ content: 'Ma Sói không thể tấn công thành viên cùng phe.', ephemeral: Boolean(interaction.guild) });
   }
   if (action === 'protect' && round > 1) {
     const prior = db.prepare(`SELECT targetId FROM werewolf_actions WHERE gameId = ? AND round = ? AND phase = 'night' AND userId = ? AND action = 'protect'`)

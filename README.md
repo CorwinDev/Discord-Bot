@@ -43,6 +43,7 @@ Khi phát triển, dùng `npm run dev` để chạy chế độ theo dõi file. 
 - **Confession và feedback:** gửi confession bằng slash hoặc form ẩn danh, có cooldown và nút báo cáo; feedback được gửi tới đội ngũ server.
 - **Sinh nhật:** `/birthday set` lưu ngày/tháng và năm tùy chọn, `/birthday upcoming|list|show|remove` quản lý danh sách; quản trị dùng `/setup birthday`.
 - **Theo dõi voice/Zoom:** quản trị dùng `/setup voice` để chọn kênh và loại thông báo; thành viên dùng `/voice watch|unwatch|list` để nhận DM khi phòng voice được theo dõi.
+- **Boost server:** `/setup boost` chọn kênh thông báo Boost/Unboost; bot tạo ảnh Boost, DM cho thành viên và ghi log ở kênh log đã cấu hình.
 - **Tarot:** `/tarot single` rút một lá; `/tarot three` trải bài quá khứ - hiện tại - tương lai. Có lá thuận/ngược và hình ảnh Rider-Waite-Smith.
 - **Thống kê chat/voice:** lưu số lượng tin nhắn và thời lượng tham gia voice theo tổng/ngày/tuần; thêm lựa chọn Chat và Voice cho `/leaderboard`. Không lưu nội dung tin nhắn.
 - **Ma Sói:** thêm lobby 5–16 người, chia vai trò qua DM, hành động ban đêm và bỏ phiếu ban ngày.
@@ -132,6 +133,7 @@ File `.env` vẫn dùng được khi chạy trên máy cá nhân, nhưng biến 
 - `/gift` chuyển vật phẩm; `/coin limits` xem hạn mức và `/coin pause` tự tạm dừng một số hoạt động.
 - Coin được lưu trong ví SQLite và mọi thay đổi được ghi vào `coin_ledger`, sổ cái không cho sửa/xóa. Coin là vật phẩm ảo trong server, không phải tiền thật.
 - `/booster` xem trạng thái Booster. Quản trị dùng `/booster-admin` để cấu hình và xử lý quyền lợi Boost.
+- `/setup boost kenh:<kênh>` cấu hình kênh thông báo Boost/Unboost; bot tạo ảnh Boost, cảm ơn bằng DM khi Boost, và thông báo khi lượt Boost kết thúc. Log chi tiết dùng kênh log đã thiết lập.
 - `/tournament` dành cho người chơi; `/gzw-admin tournament` dành cho ban tổ chức quản lý giải. Coin thưởng được ghi qua ledger; bot không chuyển tiền mặt.
 - Bot không có luồng nạp coin, donate hoặc thanh toán SePay.
 

@@ -14,7 +14,7 @@ module.exports = {
     // Chỉ tin nhắn hệ thống "đã boost server" do Discord tạo ra (người dùng không giả được bằng chat thường)
     if (!message.guild || !BOOST_TYPES.has(message.type) || message.author?.bot) return;
     try {
-      await handleBoost(message.guild, message.author.id, message.id, 'message', message.channel);
+      await handleBoost(message.guild, message.author.id, message.id, 'message', message.channel, message.member);
     } catch (err) {
       console.error('⚠️  Lỗi boostDetect:', err);
     }

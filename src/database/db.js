@@ -129,7 +129,8 @@ db.exec(`
     logChannelId TEXT,
     welcomeChannelId TEXT,
     autoRoleId TEXT,
-    birthdayChannelId TEXT
+    birthdayChannelId TEXT,
+    boostChannelId TEXT
   );
 
   CREATE TABLE IF NOT EXISTS noitu_channels (
@@ -276,6 +277,9 @@ if (!guildSettingsCols.includes('welcomeTitle')) {
 }
 if (!guildSettingsCols.includes('birthdayChannelId')) {
   db.exec('ALTER TABLE guild_settings ADD COLUMN birthdayChannelId TEXT');
+}
+if (!guildSettingsCols.includes('boostChannelId')) {
+  db.exec('ALTER TABLE guild_settings ADD COLUMN boostChannelId TEXT');
 }
 db.exec(`
   CREATE TABLE IF NOT EXISTS social_settings (

@@ -27,6 +27,8 @@ module.exports = {
       .addChannelOption((option) => option.setName('kenh').setDescription('Kênh bảng Ma Sói').setRequired(true).addChannelTypes(ChannelType.GuildText)))
     .addSubcommand((subcommand) => subcommand.setName('birthday').setDescription('Cấu hình kênh gửi lời chúc sinh nhật')
       .addChannelOption((option) => option.setName('kenh').setDescription('Kênh sinh nhật').setRequired(true).addChannelTypes(ChannelType.GuildText)))
+    .addSubcommand((subcommand) => subcommand.setName('boost').setDescription('Cấu hình kênh thông báo Boost/Unboost')
+      .addChannelOption((option) => option.setName('kenh').setDescription('Kênh nhận thông báo Boost').setRequired(true).addChannelTypes(ChannelType.GuildText)))
     .addSubcommand((subcommand) => subcommand.setName('voice').setDescription('Cấu hình thông báo voice và Zoom/meeting')
       .addChannelOption((option) => option.setName('kenh').setDescription('Kênh nhận thông báo').setRequired(true).addChannelTypes(ChannelType.GuildText))
       .addBooleanOption((option) => option.setName('vao').setDescription('Thông báo khi vào voice').setRequired(false))
@@ -75,6 +77,24 @@ module.exports = {
         ON CONFLICT(guildId) DO UPDATE SET birthdayChannelId = excluded.birthdayChannelId`)
         .run(interaction.guildId, channel.id);
       return interaction.reply({ content: `✅ Đã cấu hình kênh sinh nhật tại ${channel}.`, flags: MessageFlags.Ephemeral });
+    }
+    if (subcommand === 'boost') {
+      const channel = interaction.options.getChannel('kenh');
+      const me = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
+      if (!me) return interaction.reply({ content: 'Bot chưa tải được thông tin thành viên trong server.', flags: MessageFlags.Ephemeral });
+      if (!channel?.isTextBased() || !channel.permissionsFor(me)?.has([
+        PermissionFlagsBits.ViewChannel,
+        PermissionFlagsBits.SendMessages,
+        PermissionFlagsBits.EmbedLinks,
+        PermissionFlagsBits.AttachFiles
+      ])) {
+        return interaction.reply({ content: 'Bot cần View Channel, Send Messages, Embed Links và Attach Files trong kênh thông báo Boost.', flags: MessageFlags.Ephemeral });
+      }
+      db.prepare(`INSERT INTO guild_settings (guildId, boostChannelId)
+        VALUES (?, ?)
+        ON CONFLICT(guildId) DO UPDATE SET boostChannelId = excluded.boostChannelId`)
+        .run(interaction.guildId, channel.id);
+      return interaction.reply({ content: `✅ Đã cấu hình thông báo Boost/Unboost tại ${channel}.`, flags: MessageFlags.Ephemeral });
     }
     if (subcommand === 'werewolf') {
       const channel = interaction.options.getChannel('kenh');

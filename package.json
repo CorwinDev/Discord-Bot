@@ -4,7 +4,7 @@
   "description": "Discord Bot is a bot with which you can run your entire server! With no less than 400+ commands",
   "main": "./src/index.js",
   "scripts": {
-    "test": "node --test",
+    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node . --trace-warnings",
     "dev": "nodemon . --trace-warnings",
     "add-dev": "node src/dev.js"

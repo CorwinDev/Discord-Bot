@@ -65,7 +65,12 @@ module.exports = {
       subcommand.setName("previous").setDescription("Play previous song"),
     )
     .addSubcommand((subcommand) =>
-      subcommand.setName("queue").setDescription("See the music queue"),
+      subcommand
+        .setName("queue")
+        .setDescription("See the music queue")
+        .addIntegerOption((option) =>
+          option.setName("page").setDescription("Queue page number").setMinValue(1),
+        ),
     )
     .addSubcommand((subcommand) =>
       subcommand.setName("resume").setDescription("Resume the music"),
@@ -88,7 +93,7 @@ module.exports = {
         .addNumberOption((option) =>
           option
             .setName("time")
-            .setDescription("New song time")
+            .setDescription("Position in seconds")
             .setRequired(true),
         ),
     )
@@ -116,8 +121,8 @@ module.exports = {
       subcommand
         .setName("volume")
         .setDescription("Set the music volume")
-        .addNumberOption((option) =>
-          option.setName("amount").setDescription("New volume number"),
+        .addIntegerOption((option) =>
+          option.setName("amount").setDescription("Volume percent (0 mutes)").setMinValue(0).setMaxValue(1000),
         ),
     ),
 

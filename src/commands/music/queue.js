@@ -1,4 +1,4 @@
-const Discord = require("discord.js");
+const PAGE_SIZE = 15;
 
 /**
  * @type {import("../../typings.d").Command}
@@ -34,33 +34,37 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  let count = 0;
-  let status;
+  const queue = player.queue;
+  const page = interaction.options.getInteger("page") ?? 1;
+  const pageCount = Math.max(1, Math.ceil(queue.length / PAGE_SIZE));
 
-  if (player.queue.length == 0) {
-    status = "No more music in the queue";
-  } else {
-    status = player.queue
-      .map((track) => {
-        count += 1;
-        return `**[#${count}]**┆${track.title.length >= 45 ? `${track.title.slice(0, 45)}...` : track.title} (Requested by <@!${track.requester.id}>)`;
-      })
-      .join("\n");
+  if (!Number.isInteger(page) || page < 1 || page > pageCount)
+    return client.errNormal(
+      { error: `Choose a queue page from 1 to ${pageCount}.`, type: "editreply" },
+      interaction,
+    );
+
+  const start = (page - 1) * PAGE_SIZE;
+  const rows = [];
+  for (let index = start; index < Math.min(start + PAGE_SIZE, queue.length); index += 1) {
+    const track = queue[index];
+    rows.push(`**[#${index + 1}]**┆${shortTitle(track.title, 45)} (${requestedBy(track)})`);
   }
 
-  if (player.queue.current.thumbnail)
-    thumbnail = player.queue.current.thumbnail;
-  else thumbnail = interaction.guild.iconURL({ size: 1024 });
+  const status = rows.length
+    ? [`Page **${page}/${pageCount}** · ${queue.length} upcoming`, ...rows].join("\n")
+    : "No more music in the queue";
+  const thumbnail = queue.current.thumbnail || interaction.guild.iconURL({ size: 1024 });
 
-  client.embed(
+  return client.embed(
     {
       title: `${client.emotes.normal.music}・Songs queue - ${interaction.guild.name}`,
       desc: status,
-      thumbnail: thumbnail,
+      thumbnail,
       fields: [
         {
           name: `${client.emotes.normal.music} Current song:`,
-          value: `${player.queue.current.title} (Requested by <@!${player.queue.current.requester.id}>)`,
+          value: `${shortTitle(queue.current.title, 200)} (${requestedBy(queue.current)})`,
         },
       ],
       type: "editreply",
@@ -68,3 +72,11 @@ module.exports = async (client, interaction, args) => {
     interaction,
   );
 };
+
+function shortTitle(title, maxLength) {
+  return title.length > maxLength ? `${title.slice(0, maxLength)}…` : title;
+}
+
+function requestedBy(track) {
+  return track.requester?.id ? `Requested by <@!${track.requester.id}>` : "Unknown requester";
+}

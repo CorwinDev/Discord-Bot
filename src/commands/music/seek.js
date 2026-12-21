@@ -1,7 +1,3 @@
-const Discord = require("discord.js");
-
-const forHumans = require("../../assets/utils/forhumans.js");
-
 /**
  * @type {import("../../typings.d").Command}
  */
@@ -27,7 +23,8 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  if (!player || !player.queue.current)
+  const track = player?.queue.current;
+  if (!track)
     return client.errNormal(
       {
         error: "There are no songs playing in this server",
@@ -36,31 +33,50 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  let number = interaction.options.getNumber("time");
-  player.seek(Number(number) * 1000);
+  const duration = track.length;
+  if (track.isStream || !track.isSeekable || !Number.isFinite(duration) || duration <= 0) {
+    return client.errNormal(
+      {
+        error: "You can't seek in the current track.",
+        type: "editreply",
+      },
+      interaction,
+    );
+  }
 
-  const musicLength = player.queue.current.isStream
-    ? null
-    : !player.queue.current ||
-        !player.queue.current.length ||
-        isNaN(player.queue.current.length)
-      ? null
-      : player.queue.current.length;
-  const nowTime =
-    !player.position || isNaN(player.position) ? null : player.position;
+  const seconds = interaction.options.getNumber("time");
+  if (!Number.isFinite(seconds) || seconds < 0 || seconds > duration / 1000) {
+    return client.errNormal(
+      {
+        error: `Enter a time between 0 and ${duration / 1000} seconds.`,
+        type: "editreply",
+      },
+      interaction,
+    );
+  }
 
-  const bar = await createProgressBar(musicLength, nowTime);
+  const position = Math.round(seconds * 1000);
+  try {
+    await player.seek(position);
+  } catch {
+    return client.errNormal(
+      {
+        error: "Couldn't seek in the current track. Try again.",
+        type: "editreply",
+      },
+      interaction,
+    );
+  }
 
-  client.succNormal(
+  const index = Math.round((position / duration) * 9);
+  const bar = "▬".repeat(index) + "🔘" + "▬".repeat(9 - index);
+  return client.succNormal(
     {
-      text: `Seeked song to: ${format(Number(number) * 1000)}`,
+      text: `Jumped to ${formatTime(position)}`,
       fields: [
         {
           name: `${client.emotes.normal.music}┆Progress`,
-          value:
-            `${new Date(player.position).toISOString().slice(11, 19)} ┃ ` +
-            bar +
-            ` ┃ ${new Date(player.queue.current.length).toISOString().slice(11, 19)}`,
+          value: `${formatTime(position)} ┃ ${bar} ┃ ${formatTime(duration)}`,
           inline: false,
         },
       ],
@@ -70,57 +86,10 @@ module.exports = async (client, interaction, args) => {
   );
 };
 
-async function createProgressBar(
-  total,
-  current,
-  size = 10,
-  line = "▬",
-  slider = "🔘",
-) {
-  if (current > total) {
-    const bar = line.repeat(size + 2);
-    const percentage = (current / total) * 100;
-    return [bar, percentage];
-  } else {
-    const percentage = current / total;
-    const progress = Math.round(size * percentage);
-
-    if (progress > 1 && progress < 10) {
-      const emptyProgress = size - progress;
-      const progressText = line.repeat(progress).replace(/.$/, slider);
-      const emptyProgressText = line.repeat(emptyProgress);
-      const bar = progressText + emptyProgressText;
-      return [bar];
-    } else if (progress < 1 || progress == 1) {
-      const emptyProgressText = line.repeat(9);
-      const bar = "🔘" + emptyProgressText;
-      return [bar];
-    } else if (progress > 10 || progress == 10) {
-      const emptyProgressText = line.repeat(9);
-      const bar = emptyProgressText + "🔘";
-      return [bar];
-    }
-  }
-}
-
-function format(millis) {
-  try {
-    var h = Math.floor(millis / 3600000),
-      m = Math.floor(millis / 60000),
-      s = ((millis % 60000) / 1000).toFixed(0);
-    if (h < 1) return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-    else
-      return (
-        (h < 10 ? "0" : "") +
-        h +
-        ":" +
-        (m < 10 ? "0" : "") +
-        m +
-        ":" +
-        (s < 10 ? "0" : "") +
-        s
-      );
-  } catch (e) {
-    console.log(String(e.stack).bgRed);
-  }
+function formatTime(milliseconds) {
+  const seconds = Math.floor(milliseconds / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const parts = hours > 0 ? [hours, minutes, seconds % 60] : [minutes, seconds % 60];
+  return parts.map((part) => String(part).padStart(2, "0")).join(":");
 }

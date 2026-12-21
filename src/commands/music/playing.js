@@ -1,7 +1,3 @@
-const Discord = require("discord.js");
-
-const forHumans = require("../../assets/utils/forhumans.js");
-
 /**
  * @type {import("../../typings.d").Command}
  */
@@ -27,7 +23,8 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  if (!player || !player.queue.current)
+  const track = player?.queue.current;
+  if (!track)
     return client.errNormal(
       {
         error: "There are no songs playing in this server",
@@ -36,74 +33,64 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-
-  client.embed(
+  const duration = Number.isFinite(track.length) && track.length > 0 ? track.length : null;
+  const position = Number.isFinite(player.position) ? Math.max(0, player.position) : 0;
+  const elapsed = duration === null ? position : Math.min(position, duration);
+  const fields = [
     {
-      title: `${client.emotes.normal.music}・${player.queue.current.title}`,
-      url: player.queue.current.uri,
-      thumbnail: player.queue.current?.thumbnail
-        ? player.queue.current?.thumbnail
-        : "",
-      fields: [
-        {
-          name: `👤┆Requested By`,
-          value: `${player.queue.current.requester}`,
-          inline: true,
-        },
-        {
-          name: `${client.emotes.normal.clock}┆Duration`,
-          value: `<t:${(Date.now() / 1000 + player.queue.current.length / 1000 - nowTime / 1000).toFixed(0)}:f>`,
-          inline: true,
-        },
-        {
-          name: `${client.emotes.normal.volume}┆Volume`,
-          value: `${player.volume}%`,
-          inline: true,
-        },
-        {
-          name: `${client.emotes.normal.music}┆Progress`,
-          value:
-            `${new Date(player.position).toISOString().slice(11, 19)} ┃ ` +
-            bar +
-            ` ┃ ${new Date(player.queue.current.length).toISOString().slice(11, 19)}`,
-          inline: false,
-        },
-      ],
+      name: "👤┆Requested By",
+      value: track.requester ? String(track.requester) : "Unknown",
+      inline: true,
+    },
+  ];
+
+  if (!track.isStream && duration !== null && !player.paused && elapsed < duration) {
+    const end = Math.floor((Date.now() + duration - elapsed) / 1000);
+    fields.push({
+      name: `${client.emotes.normal.clock}┆Ends at`,
+      value: `<t:${end}:f>`,
+      inline: true,
+    });
+  }
+
+  fields.push(
+    {
+      name: `${client.emotes.normal.volume}┆Volume`,
+      value: `${player.volume}%`,
+      inline: true,
+    },
+    {
+      name: `${client.emotes.normal.music}┆Progress`,
+      value: track.isStream
+        ? "Live stream"
+        : duration === null
+          ? "Duration unavailable"
+          : `${formatTime(elapsed)} ┃ ${progressBar(elapsed, duration)} ┃ ${formatTime(duration)}`,
+      inline: false,
+    },
+  );
+
+  return client.embed(
+    {
+      title: `${client.emotes.normal.music}・${track.title}`,
+      url: track.uri,
+      thumbnail: track.thumbnail,
+      fields,
       type: "editreply",
     },
     interaction,
   );
 };
 
-async function createProgressBar(
-  total,
-  current,
-  size = 10,
-  line = "▬",
-  slider = "🔘",
-) {
-  if (current > total) {
-    const bar = line.repeat(size + 2);
-    const percentage = (current / total) * 100;
-    return [bar, percentage];
-  } else {
-    const percentage = current / total;
-    const progress = Math.round(size * percentage);
+function progressBar(elapsed, duration) {
+  const index = Math.round((elapsed / duration) * 9);
+  return "▬".repeat(index) + "🔘" + "▬".repeat(9 - index);
+}
 
-    if (progress > 1 && progress < 10) {
-      const emptyProgress = size - progress;
-      const progressText = line.repeat(progress).replace(/.$/, slider);
-      const emptyProgressText = line.repeat(emptyProgress);
-      const bar = progressText + emptyProgressText;
-      return [bar];
-    } else if (progress < 1 || progress == 1) {
-      const emptyProgressText = line.repeat(9);
-      const bar = "🔘" + emptyProgressText;
-      return [bar];
-    } else if (progress > 10 || progress == 10) {
-      const emptyProgressText = line.repeat(9);
-      const bar = emptyProgressText + "🔘";
-      return [bar];
-    }
-  }
+function formatTime(milliseconds) {
+  const seconds = Math.floor(milliseconds / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const parts = hours > 0 ? [hours, minutes, seconds % 60] : [minutes, seconds % 60];
+  return parts.map((part) => String(part).padStart(2, "0")).join(":");
 }

@@ -1,5 +1,3 @@
-const Discord = require("discord.js");
-
 /**
  * @type {import("../../typings.d").Command}
  */
@@ -34,9 +32,9 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  let amount = interaction.options.getNumber("amount");
+  const amount = interaction.options.getInteger("amount");
 
-  if (!amount)
+  if (amount === null)
     return client.simpleEmbed(
       {
         desc: `${client.emotes.normal.volume}┆Current volume is **${player.volume}%**`,
@@ -45,27 +43,22 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  if (isNaN(amount) || amount === "Infinity")
+  if (!Number.isInteger(amount) || amount < 0 || amount > 1000)
     return client.errNormal(
-      {
-        text: `Please enter a valid number!`,
-        type: "editreply",
-      },
+      { error: "Enter a whole-number volume from 0% to 1000%.", type: "editreply" },
       interaction,
     );
 
-  if (Math.round(parseInt(amount)) < 1 || Math.round(parseInt(amount)) > 1000)
+  try {
+    await player.setVolume(amount);
+  } catch {
     return client.errNormal(
-      {
-        text: "Volume cannot exceed 1000%",
-        type: "editreply",
-      },
+      { error: "Couldn't change the volume. Try again.", type: "editreply" },
       interaction,
     );
+  }
 
-  player.setVolume(parseInt(amount));
-
-  client.succNormal(
+  return client.succNormal(
     {
       text: `Volume set to **${amount}%**`,
       type: "editreply",

@@ -1,4 +1,4 @@
-const Discord = require("discord.js");
+const getMusicQueueIndex = require("../../assets/utils/musicQueueIndex");
 
 /**
  * @type {import("../../typings.d").Command}
@@ -34,9 +34,21 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  let number = interaction.options.getNumber("number");
+  const number = interaction.options.getNumber("number");
+  const index = getMusicQueueIndex(number, player.queue.size);
 
-  player.queue.splice(0, parseInt(number) - 1);
+  if (index === -1)
+    return client.errNormal(
+      {
+        error: player.queue.size
+          ? `Choose a whole song number from 1 to ${player.queue.size}.`
+          : "There are no upcoming songs in the queue.",
+        type: "editreply",
+      },
+      interaction,
+    );
+
+  player.queue.splice(0, index);
   player.skip();
 
   client.succNormal(

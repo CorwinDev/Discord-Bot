@@ -48,7 +48,7 @@ If you like this repository, feel free to leave a star ⭐ to motivate me!
 - [x] Upto date with Discord.js v14
 - [x] Automod
 - [x] Custom Commands
-- [x] Music Commands
+- [x] [Music Commands](#music-queue)
 - [x] Tickets
 - [x] Utility Commands
 - [x] Suggestions 
@@ -102,6 +102,18 @@ node src/index.js
 [Support Server](https://discord.gg/techpoint-1016942011024158782) - Discord-Bot's Support Server Invite
 
 # <img src="https://cdn.discordapp.com/emojis/1015745034076819516.png" width="25px" height="25px">》Faq
+
+### Music queue
+
+Use `/music queue` to see the upcoming songs. Position **1** is the next song. The song playing now has no number.
+
+- `/music remove number:2` removes the second upcoming song and leaves the current song playing.
+- `/music skipto number:2` skips the current song and the first upcoming song, then plays the second upcoming song.
+
+Choose a whole number from 1 to the last position shown. If the number is invalid or there are no upcoming songs, the bot explains why and leaves playback and the queue unchanged.
+
+### Developer commands
+
 > How to get access to Developers Commands? You will have to set them up via MongoDB or run the below command.
 
 ```bash

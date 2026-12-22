@@ -36,7 +36,7 @@
     "@haileybot/captcha-generator": "^1.7.0",
     "@iamtraction/google-translate": "^3.0.0",
     "@top-gg/sdk": "^4.0.0",
-    "axios": "^1.2.2",
+    "axios": "^1.22.0",
     "canvacord": "^5.4.10",
     "chalk": "^6.0.0",
     "deepmerge-ts": "^8.0.1",

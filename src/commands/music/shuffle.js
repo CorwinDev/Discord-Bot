@@ -1,5 +1,3 @@
-const Discord = require("discord.js");
-
 /**
  * @type {import("../../typings.d").Command}
  */
@@ -34,10 +32,10 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  if (player.queue.size === 0)
+  if (player.queue.size < 2)
     return client.errNormal(
       {
-        error: "Not enough song to shuffle",
+        error: "At least two upcoming songs are needed to shuffle the queue.",
         type: "editreply",
       },
       interaction,

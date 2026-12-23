@@ -1,5 +1,3 @@
-const Discord = require("discord.js");
-
 /**
  * @type {import("../../typings.d").Command}
  */
@@ -34,10 +32,10 @@ module.exports = async (client, interaction, args) => {
       interaction,
     );
 
-  if (player.queue.size <= 1)
+  if (player.queue.size === 0)
     return client.errNormal(
       {
-        error: `There is only one song in the queue!`,
+        error: `There are no upcoming songs in the queue!`,
         type: "editreply",
       },
       interaction,

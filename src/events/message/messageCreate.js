@@ -249,29 +249,44 @@ module.exports = async (client, message) => {
       if (!data) return;
       if (message.channel.id !== data.Channel) return;
       if (process.env.OPENAI) {
-        fetch(`https://api.openai.com/v1/chat/completions`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + process.env.OPENAI,
-          },
-          body: JSON.stringify({
-            model: "gpt-3.5-turbo",
-            messages: [
-              {
-                role: "user",
-                content: message.content,
-              },
-            ],
-          }),
-        })
-          .catch(() => {})
-          .then((res) => {
-            res.json().then((data) => {
-              if (data.error) return;
-              message.reply({ content: data.choices[0].message.content });
-            });
+        try {
+          const res = await fetch(`https://api.openai.com/v1/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + process.env.OPENAI,
+            },
+            body: JSON.stringify({
+              model: process.env.OPENAI_MODEL || "gpt-5.6-terra",
+              messages: [
+                {
+                  role: "user",
+                  content: message.content,
+                },
+              ],
+            }),
           });
+
+          const responseData = await res.json();
+          if (responseData.error) {
+            console.error("OpenAI chatbot error:", responseData.error);
+            return;
+          }
+
+          const reply = responseData.choices?.[0]?.message?.content;
+          if (!reply) {
+            console.error(
+              "OpenAI chatbot returned no reply:",
+              res.status,
+              responseData
+            );
+            return;
+          }
+
+          await message.reply({ content: reply });
+        } catch (err) {
+          console.error("OpenAI chatbot request failed:", err);
+        }
       }
     });
 
